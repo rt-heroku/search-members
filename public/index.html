@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Search</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .search-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .search-header {
+            background: linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 2rem;
+            text-align: center;
+        }
+        .search-form {
+            padding: 2rem;
+        }
+        .btn-search {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+        .btn-fetch-all {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 15px 40px;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        .btn-fetch-all:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+        .form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .loading {
+            display: none;
+        }
+        .spinner-border {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 2rem 0;
+        }
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #dee2e6;
+        }
+        .divider:not(:empty)::before {
+            margin-right: 1rem;
+        }
+        .divider:not(:empty)::after {
+            margin-left: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="search-container">
+                    <div class="search-header">
+                        <h1 class="h2 mb-0">
+                            <i class="fas fa-search me-3"></i>
+                            Customer Search
+                        </h1>
+                        <p class="mb-0 mt-2">Find customers by name, member ID, or fetch all records</p>
+                    </div>
+                    
+                    <div class="search-form">
+                        <!-- Fetch All Button -->
+                        <div class="text-center mb-4">
+                            <button type="button" class="btn btn-fetch-all btn-lg" onclick="fetchAllCustomers()">
+                                <i class="fas fa-users me-2"></i>
+                                Fetch All Customers
+                            </button>
+                        </div>
+
+                        <div class="divider">OR</div>
+
+                        <!-- Search Form -->
+                        <form id="searchForm" onsubmit="searchCustomers(event)">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="customerName" class="form-label">
+                                        <i class="fas fa-user me-1"></i>
+                                        Customer Name
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        class="form-control" 
+                                        id="customerName" 
+                                        placeholder="Enter customer name"
+                                    >
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="memberId" class="form-label">
+                                        <i class="fas fa-id-card me-1"></i>
+                                        Member ID
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        class="form-control" 
+                                        id="memberId" 
+                                        placeholder="Enter member ID"
+                                    >
+                                </div>
+                            </div>
+                            
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-search btn-lg">
+                                    <span class="search-text">
+                                        <i class="fas fa-search me-2"></i>
+                                        Search Customers
+                                    </span>
+                                    <span class="loading">
+                                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                        Searching...
+                                    </span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showLoading(button) {
+            const searchText = button.querySelector('.search-text');
+            const loading = button.querySelector('.loading');
+            if (searchText) searchText.style.display = 'none';
+            if (loading) loading.style.display = 'inline';
+            button.disabled = true;
+        }
+
+        function hideLoading(button) {
+            const searchText = button.querySelector('.search-text');
+            const loading = button.querySelector('.loading');
+            if (searchText) searchText.style.display = 'inline';
+            if (loading) loading.style.display = 'none';
+            button.disabled = false;
+        }
+
+        async function fetchAllCustomers() {
+            const button = event.target;
+            showLoading(button);
+
+            try {
+                const response = await fetch('/api/customers');
+                const data = await response.json();
+                
+                // Store results in sessionStorage and redirect
+                sessionStorage.setItem('searchResults', JSON.stringify(data));
+                sessionStorage.setItem('searchType', 'all');
+                window.location.href = '/results';
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error fetching customers. Please try again.');
+            } finally {
+                hideLoading(button);
+            }
+        }
+
+        async function searchCustomers(event) {
+            event.preventDefault();
+            
+            const button = event.target.querySelector('button[type="submit"]');
+            const name = document.getElementById('customerName').value.trim();
+            const memberId = document.getElementById('memberId').value.trim();
+
+            if (!name && !memberId) {
+                alert('Please enter either a customer name or member ID to search.');
+                return;
+            }
+
+            showLoading(button);
+
+            try {
+                const params = new URLSearchParams();
+                if (name) params.append('name', name);
+                if (memberId) params.append('memberId', memberId);
+
+                const response = await fetch(`/api/customers?${params}`);
+                const data = await response.json();
+                
+                // Store results in sessionStorage and redirect
+                sessionStorage.setItem('searchResults', JSON.stringify(data));
+                sessionStorage.setItem('searchType', 'search');
+                sessionStorage.setItem('searchParams', JSON.stringify({ name, memberId }));
+                window.location.href = '/results';
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error searching customers. Please try again.');
+            } finally {
+                hideLoading(button);
+            }
+        }
+    </script>
+</body>
+</html>

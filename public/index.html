@@ -193,7 +193,8 @@
             try {
                 const response = await fetch('/api/customers');
                 const data = await response.json();
-                
+                console.log('RT - Data from customers');
+                console.dir(data);
                 // Store results in sessionStorage and redirect
                 sessionStorage.setItem('searchResults', JSON.stringify(data));
                 sessionStorage.setItem('searchType', 'all');

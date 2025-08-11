@@ -27,7 +27,7 @@ app.get('/api/customers', async (req, res) => {
         const { name, memberId } = req.query;
         
         // Replace with your actual API endpoint
-        const API_ENDPOINT = process.env.API_ENDPOINT || 'https://your-api-endpoint.com/customers';
+        const API_ENDPOINT = process.env.API_ENDPOINT || '  https://pos-prc-api-ikbx42.5sc6y6-1.usa-e2.cloudhub.io/customers';
         const API_KEY = process.env.API_KEY; // If needed for authentication
         
         let url = API_ENDPOINT;
